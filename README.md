@@ -47,3 +47,7 @@ The deployment uses [Dockerfile](Dockerfile), [.dockerignore](.dockerignore), an
    The logs should show the Discord connection, poll interval, and cursor path. On a fresh volume, the relay starts from the current time and does not replay old messages.
 
 To deploy an update, run `fly deploy -a stung-wolvesville-relay --ha=false` again. Fly replaces the Machine and reattaches the volume.
+
+## Working on issues
+
+Day-to-day work on GitHub issues runs through an agent-driven loop: worktree branch, implementation agents, draft PR that closes the issue, an independent review panel, fix/re-review rounds, and squash merge on consensus. See [docs/issue-workflow.md](docs/issue-workflow.md) for setup (GitHub CLI, squash-only merge settings, `main` ruleset) and the trigger phrase, and [AGENTS.md](AGENTS.md) for the rules every Session in this workspace loads.

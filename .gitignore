@@ -7,3 +7,6 @@ data/
 
 # JetBrains IDE
 .idea/
+
+# DSH issue-loop worktree pool (each worktree carries its own .gitignore)
+.agents/worktrees/
