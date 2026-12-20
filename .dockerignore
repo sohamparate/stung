@@ -1,0 +1,11 @@
+node_modules
+dist
+data
+tests
+.git
+.env
+.env.*
+.idea
+*.log
+.DS_Store
+RESEARCH_NOTES.md
