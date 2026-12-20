@@ -1,0 +1,23 @@
+app = "stung-wolvesville-relay"
+primary_region = "iad"
+
+kill_signal = "SIGTERM"
+kill_timeout = 30
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  STATE_FILE = "/app/data/cursor.json"
+
+[mounts]
+  source = "relay_data"
+  destination = "/app/data"
+
+[[restart]]
+  policy = "always"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
