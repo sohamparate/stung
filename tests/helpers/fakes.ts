@@ -82,16 +82,16 @@ export function inMemoryCursorStore(cursor: string | null = null): FakeCursorSto
   return store;
 }
 
-type Posted = { channelId: string; content: string };
+export type Posted = { channelId: string; content: string; author: string | undefined };
 
 function postingBehaviour(
   posted: Posted[],
   failureFor: () => ((content: string) => Error | null) | null,
-): (channelId: string, content: string) => Promise<void> {
-  return async (channelId, content) => {
+): (channelId: string, content: string, author?: string) => Promise<void> {
+  return async (channelId, content, author?: string) => {
     const failure = failureFor()?.(content) ?? null;
     if (failure) throw failure;
-    posted.push({ channelId, content });
+    posted.push({ channelId, content, author });
   };
 }
 

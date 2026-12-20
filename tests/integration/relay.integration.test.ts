@@ -47,7 +47,7 @@ describe('relay integration (file-backed cursor)', () => {
 
     expect(await relay.tick()).toBe(2);
     expect(await relay.tick()).toBe(1);
-    expect(sink.contents().map((c) => c.split('\n')[1])).toEqual(['first', 'second', 'third']);
+    expect(sink.contents()).toEqual(['first', 'second', 'third']);
 
     const persisted = JSON.parse(await fs.readFile(stateFile, 'utf8')) as { cursor: string };
     expect(persisted.cursor).toBe(third.date);

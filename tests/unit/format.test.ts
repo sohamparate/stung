@@ -4,7 +4,7 @@ import { chatMessage } from '../helpers/fakes.js';
 
 describe('formatMessage', () => {
   it('renders the exact header + body format', () => {
-    expect(formatMessage(chatMessage())).toBe('Alice @ 2024-01-01 12:00:00 UTC\nhello');
+    expect(formatMessage(chatMessage())).toBe(`Alice @ ${formatTime('2024-01-01T12:00:00.000Z')}\nhello`);
   });
 
   it('marks system messages', () => {
@@ -38,7 +38,7 @@ describe('formatMessage', () => {
 
   it('renders header only for empty content', () => {
     const out = formatMessage(chatMessage({ content: '', emojiId: null }));
-    expect(out).toBe('Alice @ 2024-01-01 12:00:00 UTC');
+    expect(out).toBe(`Alice @ ${formatTime('2024-01-01T12:00:00.000Z')}`);
     expect(out).not.toContain('\n');
   });
 
@@ -81,8 +81,10 @@ describe('renderContent', () => {
 });
 
 describe('formatTime', () => {
-  it('formats an ISO timestamp as UTC', () => {
-    expect(formatTime('2024-01-01T12:00:00.000Z')).toBe('2024-01-01 12:00:00 UTC');
+  it('formats an ISO timestamp in the host local timezone', () => {
+    expect(formatTime('2024-01-01T12:00:00.000Z')).toMatch(
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \S/,
+    );
   });
 
   it('returns an empty string for invalid or missing input', () => {

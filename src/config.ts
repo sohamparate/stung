@@ -11,6 +11,7 @@ export interface Config {
   pollIntervalMs: number;
   includeSystem: boolean;
   stateFile: string;
+  usernameMapFile: string;
 }
 
 function required(name: string): string {
@@ -61,6 +62,7 @@ export function loadConfig(): Config {
   }
 
   const stateFile = optionalString('STATE_FILE') ?? './data/cursor.json';
+  const usernameMapFile = optionalString('USERNAME_MAP_FILE') ?? './data/username-map.json';
 
   return {
     wolvesvilleApiKey: required('WOLVESVILLE_API_KEY'),
@@ -72,5 +74,6 @@ export function loadConfig(): Config {
     pollIntervalMs: optionalInt('POLL_INTERVAL_MS', 5000, 'poll interval'),
     includeSystem: optionalBool('INCLUDE_SYSTEM', false),
     stateFile: path.resolve(stateFile),
+    usernameMapFile: path.resolve(usernameMapFile),
   };
 }

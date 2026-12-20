@@ -8,6 +8,8 @@ interface FakeClient {
   destroy: ReturnType<typeof vi.fn>;
   user: { tag: string } | null;
   channels: { fetch: ReturnType<typeof vi.fn> };
+  application: { commands: { create: ReturnType<typeof vi.fn> } };
+  on: ReturnType<typeof vi.fn>;
 }
 
 vi.mock('discord.js', () => {
@@ -17,6 +19,8 @@ vi.mock('discord.js', () => {
     destroy = vi.fn(async () => undefined);
     user: { tag: string } | null = { tag: 'relay-bot#0001' };
     channels = { fetch: vi.fn(async (_id: string) => null as unknown) };
+    application = { commands: { create: vi.fn(async () => undefined) } };
+    on = vi.fn();
 
     constructor(options: unknown) {
       this.options = options;
@@ -24,7 +28,11 @@ vi.mock('discord.js', () => {
     }
   }
 
-  return { Client: FakeClient, GatewayIntentBits: {} };
+  return {
+    Client: FakeClient,
+    GatewayIntentBits: { Guilds: 1 },
+    ApplicationCommandOptionType: { String: 3 },
+  };
 });
 
 import { createDiscordSink } from '../../src/adapters/discord.js';
@@ -47,9 +55,9 @@ describe('DiscordSink.connect', () => {
     expect(client.login).toHaveBeenCalledWith('secret-token');
   });
 
-  it('starts a client with no gateway intents', () => {
+  it('starts a client with the Guilds intent for slash commands', () => {
     const { client } = makeSink();
-    expect(client.options).toEqual({ intents: [] });
+    expect(client.options).toEqual({ intents: [1] });
   });
 
   it('reports the bot tag once connected', () => {
@@ -73,6 +81,25 @@ describe('DiscordSink.postMessage', () => {
 
     await sink.postMessage('channel-1', 'hello');
     expect(send).toHaveBeenCalledWith({ content: 'hello' });
+  });
+
+  it('uses a webhook to set the native Discord message author', async () => {
+    const { sink, client } = makeSink();
+    const send = vi.fn(async (_payload: { content: string; username: string }) => ({}));
+    const createWebhook = vi.fn(async () => ({ send }));
+    const fetchWebhooks = vi.fn(async () => ({
+      find: () => null,
+    }));
+    client.channels.fetch.mockResolvedValue({
+      send: vi.fn(),
+      fetchWebhooks,
+      createWebhook,
+    });
+
+    await sink.postMessage('channel-1', 'hello', 'DiscordAlice');
+
+    expect(createWebhook).toHaveBeenCalled();
+    expect(send).toHaveBeenCalledWith({ content: 'hello', username: 'DiscordAlice' });
   });
 
   it('rejects when the channel cannot be found', async () => {

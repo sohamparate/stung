@@ -27,5 +27,20 @@ export function renderContent(m: ClanChatMessage): string {
 export function formatTime(iso: string | null): string {
   const d = iso ? new Date(iso) : null;
   if (!d || isNaN(d.getTime())) return '';
-  return d.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+    timeZoneName: 'short',
+  }).formatToParts(d);
+
+  const value = (type: Intl.DateTimeFormatPartTypes): string =>
+    parts.find((part) => part.type === type)?.value ?? '';
+
+  const zone = value('timeZoneName');
+  return `${value('year')}-${value('month')}-${value('day')} ${value('hour')}:${value('minute')}:${value('second')} ${zone}`.trim();
 }
