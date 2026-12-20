@@ -1,6 +1,7 @@
 import type { Config } from './config.js';
 import type { ChatSource, DiscordConnection } from './core/ports.js';
 import { createFileCursorStore } from './adapters/state.js';
+import { createJsonUsernameMapper } from './adapters/username-map.js';
 import { createWolvesvilleClient } from './adapters/wolvesville.js';
 import { createDiscordSink } from './adapters/discord.js';
 import { createClanChatRelay, type ClanChatRelay } from './core/relay.js';
@@ -28,7 +29,8 @@ async function resolveClanId(source: ChatSource, config: Config): Promise<string
 export async function createApp(config: Config): Promise<App> {
   const source = createWolvesvilleClient(config.wolvesvilleApiKey, config.wolvesvilleBotId);
   const store = createFileCursorStore(config.stateFile);
-  const sink = createDiscordSink(config.discordToken);
+  const usernameMapper = createJsonUsernameMapper(config.usernameMapFile);
+  const sink = createDiscordSink(config.discordToken, usernameMapper);
 
   const clanId = await resolveClanId(source, config);
   const relay = createClanChatRelay(source, store, sink, {
@@ -36,7 +38,7 @@ export async function createApp(config: Config): Promise<App> {
     discordChannelId: config.discordChannelId,
     pollIntervalMs: config.pollIntervalMs,
     includeSystem: config.includeSystem,
-  });
+  }, usernameMapper);
 
   return {
     relay,

@@ -7,12 +7,17 @@ export type ChatSource = {
 };
 
 export type MessageSink = {
-  postMessage(channelId: string, content: string): Promise<void>;
+  postMessage(channelId: string, content: string, author?: string): Promise<void>;
 };
 
 export type CursorStore = {
   load(): Promise<string | null>;
   save(cursor: string): Promise<void>;
+};
+
+export type UsernameMapper = {
+  get(wolvesvilleUsername: string): Promise<string | null>;
+  set(wolvesvilleUsername: string, discordUsername: string): Promise<void>;
 };
 
 export type DiscordConnection = MessageSink & {

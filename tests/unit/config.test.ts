@@ -78,6 +78,8 @@ describe('loadConfig optional values', () => {
     expect(c.wolvesvilleBotId).toBeNull();
     expect(path.isAbsolute(c.stateFile)).toBe(true);
     expect(c.stateFile.endsWith(path.join('data', 'cursor.json'))).toBe(true);
+    expect(path.isAbsolute(c.usernameMapFile)).toBe(true);
+    expect(c.usernameMapFile.endsWith(path.join('data', 'username-map.json'))).toBe(true);
   });
 
   it('parses a custom poll interval', () => {

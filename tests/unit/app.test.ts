@@ -34,6 +34,7 @@ function makeConfig(overrides: Partial<Config> = {}): Config {
     pollIntervalMs: 1000,
     includeSystem: false,
     stateFile: path.join('/tmp', 'wwo-app-test', 'cursor.json'),
+    usernameMapFile: path.join('/tmp', 'wwo-app-test', 'username-map.json'),
     ...overrides,
   };
 }

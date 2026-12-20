@@ -1,8 +1,8 @@
-import type { ChatSource, CursorStore, MessageSink } from './ports.js';
+import type { ChatSource, CursorStore, MessageSink, UsernameMapper } from './ports.js';
 import type { ClanChatMessage } from './message.js';
 import type { WolvesvilleError } from './errors.js';
 import { messageFingerprint } from './message.js';
-import { formatMessage } from './format.js';
+import { renderContent } from './format.js';
 
 export type RelayOptions = {
   clanId: string;
@@ -27,6 +27,7 @@ export function createClanChatRelay(
   store: CursorStore,
   sink: MessageSink,
   opts: RelayOptions,
+  usernameMapper: UsernameMapper | null = null,
 ): ClanChatRelay {
   let cursor: string | null = null;
   const postedFingerprints = new Set<string>();
@@ -130,6 +131,9 @@ export function createClanChatRelay(
       if (!m.isBot && !m.isSystem && m.playerId && !m.username) {
         m.username = await resolvePlayerName(m.playerId);
       }
+      if (!m.isBot && !m.isSystem && m.username && usernameMapper) {
+        m.username = (await usernameMapper.get(m.username)) ?? m.username;
+      }
     }
   }
 
@@ -149,11 +153,15 @@ export function createClanChatRelay(
       if (postedFingerprints.has(fp)) continue;
       if (m.isSystem && !opts.includeSystem) continue;
 
-      const rendered = formatMessage(m);
+      const rendered = renderContent(m);
       if (rendered.trim() === '') continue;
 
       try {
-        await sink.postMessage(opts.discordChannelId, rendered);
+        await sink.postMessage(
+          opts.discordChannelId,
+          rendered,
+          m.username ?? (m.isBot ? 'Bot' : m.playerId ?? (m.isSystem ? 'System' : 'unknown')),
+        );
       } catch (e) {
         // Keep the cursor so this message is retried on the next tick.
         console.log(`Discord post failed (cursor preserved): ${(e as Error).message}`);
@@ -173,6 +181,9 @@ export function createClanChatRelay(
     let name: string | null = null;
     try {
       name = await source.getPlayerUsername(playerId);
+      if (name && usernameMapper) {
+        name = (await usernameMapper.get(name)) ?? name;
+      }
     } catch (e) {
       // Best-effort: a failed lookup must not stop the relay.
       console.log(`Could not resolve player ${playerId}: ${(e as Error).message}`);

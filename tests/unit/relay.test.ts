@@ -88,7 +88,7 @@ describe('ClanChatRelay.tick', () => {
     });
 
     expect(await h.relay.tick()).toBe(2);
-    expect(h.sink.contents().map((c) => c.split('\n')[1])).toEqual(['first', 'second']);
+    expect(h.sink.contents()).toEqual(['first', 'second']);
     expect(h.store.saved).toEqual(['2024-01-01T11:00:10.000Z']);
   });
 
@@ -120,7 +120,6 @@ describe('ClanChatRelay.tick', () => {
     });
 
     expect(await h.relay.tick()).toBe(1);
-    expect(h.sink.contents()[0]).toContain('[System]');
     expect(h.sink.contents()[0]).toContain('A joined');
   });
 
@@ -146,6 +145,37 @@ describe('ClanChatRelay.tick', () => {
 });
 
 describe('ClanChatRelay player names', () => {
+  it('uses a persisted Discord username mapping', async () => {
+    const source = fakeChatSource({
+      usernames: { 'player-1': 'AliceInWolvesville' },
+      pages: [[chatMessage({ username: null, date: '2024-01-01T11:00:05.000Z' })]],
+    });
+    const store = inMemoryCursorStore(CURSOR);
+    const sink = fakeSink();
+    const mapper = {
+      get: vi.fn(async (name: string) =>
+        name.toLowerCase() === 'aliceinwolvesville' ? 'DiscordAlice' : null,
+      ),
+      set: vi.fn(async () => {}),
+    };
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const relay = createClanChatRelay(
+      source,
+      store,
+      sink,
+      {
+        clanId: 'clan-1',
+        discordChannelId: 'channel-1',
+        pollIntervalMs: 1000,
+        includeSystem: false,
+      },
+      mapper,
+    );
+
+    expect(await relay.tick()).toBe(1);
+    expect(sink.posted[0]?.author).toBe('DiscordAlice');
+  });
+
   it('resolves player ids to usernames and caches them by player id', async () => {
     const h = makeHarness({
       cursor: CURSOR,
@@ -158,7 +188,7 @@ describe('ClanChatRelay player names', () => {
 
     await h.relay.tick();
     await h.relay.tick();
-    expect(h.sink.contents()[0]).toContain('ResolvedName');
+    expect(h.sink.posted[0]?.author).toBe('ResolvedName');
     expect(h.source.nameCalls).toEqual(['player-1']);
   });
 
